@@ -1,3 +1,5 @@
+import ProseList from "../../../components/prose-list/ProseList";
+
 export default function Scrolling() {
   return (
     <>
@@ -13,11 +15,11 @@ export default function Scrolling() {
         document.
       </p>
 
-      <ul>
+      <ProseList>
         <li>
           on macOS and iOS, rubber-banding creates an elastic overscroll effect that gently
           communicates the end of content without interrupting input
-          <ul>
+          <ProseList>
             <li>
               it’s primarily an Apple-platform UI affordance, supported by Safari and Firefox for
               both page-level and container scrolling
@@ -44,18 +46,18 @@ export default function Scrolling() {
               interactions that rely on continuous input (such as scrubbing or drag-based controls)
               feel abruptly clipped
             </li>
-          </ul>
+          </ProseList>
         </li>
 
         <li>
           scroll affordances often double as input feedback
-          <ul>
+          <ProseList>
             <li>
               elastic resistance, momentum decay, and boundary feedback are frequently reused by
               users as cues for fine-grained control, even when the interaction is not strictly
               scrolling
             </li>
-          </ul>
+          </ProseList>
         </li>
 
         <li>
@@ -72,7 +74,7 @@ export default function Scrolling() {
             scroll events
           </a>{" "}
           provide no provenance regarding their source
-          <ul>
+          <ProseList>
             <li>
               a <code>scroll</code> event does not indicate <em>why</em> scrolling occurred
             </li>
@@ -80,27 +82,27 @@ export default function Scrolling() {
               user gestures, keyboard input, drag-based auto-scrolling, and programmatic scrolling
               are effectively indistinguishable at the event level
             </li>
-          </ul>
+          </ProseList>
         </li>
 
         <li>
           Apple scrolling physics feel like momentum with gentle decay
-          <ul>
+          <ProseList>
             <li>most attempts to reproduce this behaviour feel noticeably off</li>
-          </ul>
+          </ProseList>
         </li>
 
         <li>
           off-main-thread scrolling preserves perceived smoothness but limits the reliability of
           scroll-driven JavaScript effects
-          <ul>
+          <ProseList>
             <li>this trade-off is a constraint of current browser engines</li>
             <li>
               <s>should</s> prefer native scrolling over scroll-jacked effects
             </li>
-          </ul>
+          </ProseList>
         </li>
-      </ul>
+      </ProseList>
     </>
   );
 }

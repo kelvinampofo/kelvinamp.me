@@ -455,7 +455,12 @@
   }
 
   .prose :where(ul, ol) li + li {
-    margin-top: var(--space-8);
+    margin-top: var(--space-4);
+  }
+
+  /* set by ProseList when its items run to more than a line */
+  .prose :where(ul, ol)[data-spacing="loose"] > li + li {
+    margin-top: var(--space-12);
   }
 
   .prose :where(ul, ol)[data-list="unstyled"] {

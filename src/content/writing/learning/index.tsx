@@ -1,6 +1,8 @@
+import ProseList from "../../../components/prose-list/ProseList";
+
 export default function Learning() {
   return (
-    <ol>
+    <ProseList as="ol">
       <li>
         Find the intersection between what you love, what you’re good at, what the world needs, and
         what you can be paid for. Whatever that is, do it often.
@@ -34,6 +36,6 @@ export default function Learning() {
       <li>Growth ≠ linear.</li>
       <li>Programming is just like art or playing an instrument. It takes time.</li>
       <li>Sleep is a priority.</li>
-    </ol>
+    </ProseList>
   );
 }

@@ -1,8 +1,10 @@
+import ProseList from "../../../components/prose-list/ProseList";
+
 export default function GitNotes() {
   return (
     <>
       <p>Quick notes for reference.</p>
-      <ul>
+      <ProseList>
         <li>
           <code>git maintenance start</code> – starts maintenance on a specific repository and
           speeds up other git commands by optimising repository data.
@@ -17,12 +19,12 @@ export default function GitNotes() {
         </li>
         <li>
           <code>git push --force-with-lease</code> – safer than <code>--force</code>.
-          <ul>
+          <ProseList>
             <li>
               aborts if the remote branch has moved, shielding teammates from <em>accidental</em>{" "}
               overwrites.
             </li>
-          </ul>
+          </ProseList>
         </li>
         <li>
           <code>git log -L &lt;start,end&gt;:&lt;file&gt;</code> – trace the history of just a slice
@@ -32,7 +34,7 @@ export default function GitNotes() {
           <code>git commit --fixup &lt;SHA&gt;</code> – prepare a helper commit that Git will
           auto‑squash during a rebase; perfect for tidying up changes after code‑review feedback.
         </li>
-      </ul>
+      </ProseList>
     </>
   );
 }

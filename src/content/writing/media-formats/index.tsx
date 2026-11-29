@@ -1,4 +1,5 @@
 import Heading from "../../../components/heading/Heading";
+import ProseList from "../../../components/prose-list/ProseList";
 
 export default function MediaFormats() {
   return (
@@ -11,28 +12,28 @@ export default function MediaFormats() {
         .
       </p>
       <Heading as="h2">GIF</Heading>
-      <ul>
+      <ProseList>
         <li>8 bits per pixel (256 colours), huge file sizes</li>
         <li>
           good for memes, bad for actual image quality&mdash;avoid for anything longer than a few
           seconds
         </li>
-      </ul>
+      </ProseList>
       <Heading as="h2">JPEG</Heading>
-      <ul>
+      <ProseList>
         <li>lossy compression, great for photos</li>
         <li>no transparency support&mdash;supports progressive loading</li>
-      </ul>
+      </ProseList>
       <Heading as="h2">PNG</Heading>
-      <ul>
+      <ProseList>
         <li>lossless with alpha channel</li>
         <li>best for UI elements, not efficient for photo-like images</li>
-      </ul>
+      </ProseList>
       <Heading as="h2">WebP</Heading>
-      <ul>
+      <ProseList>
         <li>
           supports animation, transparency, and both lossy and lossless compression
-          <ul>
+          <ProseList>
             <li>
               lossy: <a href="https://developers.google.com/speed/webp/docs/webp_study">~25-34%</a>{" "}
               smaller than JPEG
@@ -44,15 +45,15 @@ export default function MediaFormats() {
               </a>{" "}
               smaller than PNG
             </li>
-          </ul>
+          </ProseList>
         </li>
         <li>
           better than GIF, PNG, and JPEG in most cases&mdash;ideal for the modern web; ensure a
           fallback for older Safari versions (&lt; 14)
         </li>
-      </ul>
+      </ProseList>
       <Heading as="h2">AVIF</Heading>
-      <ul>
+      <ProseList>
         <li>
           newer format built on the AV1 codec to achieve a high compression rate with no sacrifice
           to video quality
@@ -61,14 +62,14 @@ export default function MediaFormats() {
         <li>
           should be the default if supported, though decoding can be CPU-intensive on some platforms
         </li>
-      </ul>
+      </ProseList>
       <Heading as="h2">JPEG XL</Heading>
-      <ul>
+      <ProseList>
         <li>designed to replace JPEG, with both lossy and lossless support</li>
         <li>discontinued or disabled support (e.g., Chrome)</li>
-      </ul>
+      </ProseList>
       <Heading as="h2">HEIC</Heading>
-      <ul>
+      <ProseList>
         <li>Apple’s format for iOS photos</li>
         <li>
           great compression, Live Photo support, depth data&mdash;not safe for the web, convert to
@@ -78,7 +79,7 @@ export default function MediaFormats() {
           use the HTML <code>&lt;picture&gt;</code> element to specify fallbacks, allowing the
           browser to choose a supported format from top to bottom
         </li>
-      </ul>
+      </ProseList>
       <aside aria-label="This is a code block of an HTML picture element with source fallbacks for HEIC, AVIF, WebP, and JPEG.">
         <pre>
           <code className="language-html">{`<picture>
@@ -90,7 +91,7 @@ export default function MediaFormats() {
         </pre>
       </aside>
       <Heading as="h2">General Guidelines</Heading>
-      <ul>
+      <ProseList>
         <li>prefer AVIF -&gt; WebP -&gt; JPEG/PNG</li>
         <li>for UI assets: SVG &gt; PNG</li>
         <li>avoid GIF unless essential</li>
@@ -100,7 +101,7 @@ export default function MediaFormats() {
           use HEIC for hardware acceleration
         </li>
         <li>always serve the smallest viable file</li>
-      </ul>
+      </ProseList>
     </>
   );
 }

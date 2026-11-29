@@ -1,4 +1,5 @@
 import Heading from "../../../components/heading/Heading";
+import ProseList from "../../../components/prose-list/ProseList";
 
 export default function Motion() {
   return (
@@ -21,7 +22,7 @@ export default function Motion() {
         process, benefit from the addition of smooth motion&mdash;creating an organic experience.
       </p>
       <Heading as="h2">References</Heading>
-      <ol>
+      <ProseList as="ol">
         <li>
           <a href="https://www.apple.com/uk/macos/sonoma/">macOS Sonoma</a>
         </li>
@@ -31,7 +32,7 @@ export default function Motion() {
         <li>
           <a href="https://family.co/blog/unveiling-previews">Family - Unveiling Previews</a>
         </li>
-      </ol>
+      </ProseList>
     </>
   );
 }
