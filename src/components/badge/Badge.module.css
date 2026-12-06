@@ -20,3 +20,15 @@
     color: transparent;
   }
 }
+
+@media (prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference) {
+  .badge {
+    animation: shimmer 2s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
