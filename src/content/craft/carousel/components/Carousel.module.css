@@ -31,9 +31,9 @@
 
 @media (min-width: 1024px) {
   .carousel {
-    width: calc(100% + 2 * (var(--space-38) + var(--space-24)));
-    margin-left: calc(-1 * (var(--space-38) + var(--space-24)));
-    margin-right: calc(-1 * (var(--space-38) + var(--space-24)));
+    width: calc(100% + 2 * (var(--space-40) + var(--space-24)));
+    margin-left: calc(-1 * (var(--space-40) + var(--space-24)));
+    margin-right: calc(-1 * (var(--space-40) + var(--space-24)));
   }
 }
 
@@ -55,8 +55,8 @@
 .navigationButton {
   position: relative;
   display: grid;
-  width: var(--space-36);
-  height: var(--space-36);
+  width: 36px;
+  height: 36px;
   place-items: center;
   border-radius: 50%;
   color: color-mix(in srgb, var(--color-foreground) 80%, var(--color-foreground-secondary));
