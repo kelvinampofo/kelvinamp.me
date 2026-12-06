@@ -4,18 +4,8 @@
   margin: var(--space-32) 0;
   display: block;
   transform-origin: center;
-}
-
-.horizontal {
   height: var(--border-width-thin);
   width: 100%;
-}
-
-.vertical {
-  height: 100%;
-  width: 1px;
-  align-self: stretch;
-  display: inline-block;
 }
 
 @media (prefers-contrast: more) {

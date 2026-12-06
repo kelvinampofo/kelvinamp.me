@@ -30,7 +30,7 @@ export interface Size {
   height: number;
 }
 
-export interface Rect extends Point, Size {}
+interface Rect extends Point, Size {}
 
 export interface Camera extends Point {
   scale: number;
@@ -52,7 +52,7 @@ export type Tool = "select" | "pan";
 
 export const INITIAL_CAMERA: Camera = { x: 0, y: 0, scale: INITIAL_SCALE };
 
-export interface MinimapProjection {
+interface MinimapProjection {
   bounds: Rect;
   scale: number;
   size: Size;
@@ -114,10 +114,7 @@ export function centreCamera(camera: Camera, placements: Placements, { width, he
 }
 
 /** The box around every item at its current placement. */
-export function getBoardBounds(
-  placements: Placements,
-  padding: Size = { width: 0, height: 0 },
-): Rect {
+function getBoardBounds(placements: Placements, padding: Size = { width: 0, height: 0 }): Rect {
   const boxes = ASSETS.map((asset) => ({
     ...getPlacement(asset, placements),
     width: asset.width,

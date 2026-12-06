@@ -30,8 +30,6 @@ interface MediaPreviewLinkProps {
   media: MediaPreviewVideo | MediaPreviewImage;
   aspectRatio?: CSSProperties["aspectRatio"];
   className?: string;
-  openDelayMs?: number;
-  closeDelayMs?: number;
 }
 
 const MEDIA_ASPECT_RATIO = "16 / 9";
@@ -44,8 +42,6 @@ export default function MediaPreviewLink({
   media,
   aspectRatio = MEDIA_ASPECT_RATIO,
   className,
-  openDelayMs = OPEN_DELAY_MS,
-  closeDelayMs = CLOSE_DELAY_MS,
 }: MediaPreviewLinkProps) {
   const [open, setOpen] = useState(false);
   const [hasVideoIntent, setHasVideoIntent] = useState(false);
@@ -76,8 +72,8 @@ export default function MediaPreviewLink({
       <PreviewCard.Trigger
         ref={triggerRef}
         href={href}
-        delay={openDelayMs}
-        closeDelay={closeDelayMs}
+        delay={OPEN_DELAY_MS}
+        closeDelay={CLOSE_DELAY_MS}
         className={clsx(styles.trigger, media.type === "video" && styles.progress, className)}
         onFocus={() => setHasVideoIntent(true)}
         onPointerEnter={() => setHasVideoIntent(true)}

@@ -18,7 +18,7 @@ const STAGGER_INTERVAL_MS = Math.min(
   MAX_STAGGER_DURATION_MS / Math.max(ASSETS.length - 1, 1),
 );
 
-export type RevealState = "pending" | "loading" | "staggering" | "shown";
+type RevealState = "pending" | "loading" | "staggering" | "shown";
 
 interface UseBoardRevealOptions {
   viewportRef: RefObject<HTMLElement | null>;

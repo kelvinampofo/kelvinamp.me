@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 
 interface UseTimeOptions {
-  timeZone?: Intl.DateTimeFormatOptions["timeZone"];
   enabled?: boolean;
 }
 
 type DateTimePartType = "hour" | "minute" | "second";
 
-export function useTime({ timeZone = "Europe/London", enabled = true }: UseTimeOptions = {}) {
+const TIME_ZONE = "Europe/London";
+
+export function useTime({ enabled = true }: UseTimeOptions = {}) {
   const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function useTime({ timeZone = "Europe/London", enabled = true }: UseTimeO
   }
 
   const clockFormatter = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
+    timeZone: TIME_ZONE,
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
@@ -43,7 +44,7 @@ export function useTime({ timeZone = "Europe/London", enabled = true }: UseTimeO
   });
 
   const timezoneFormatter = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
+    timeZone: TIME_ZONE,
     timeZoneName: "shortOffset",
   });
 

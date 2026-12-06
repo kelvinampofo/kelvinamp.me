@@ -15,35 +15,17 @@ export default function useFullscreen() {
     getServerSnapshot,
   );
 
-  async function enterFullscreen() {
-    if (!canFullscreen) return;
-
-    await document.documentElement.requestFullscreen();
-  }
-
-  async function exitFullscreen() {
-    if (!isFullscreen) return;
-
-    await document.exitFullscreen();
-  }
-
   function toggleFullscreen() {
     if (!canFullscreen) return;
 
     if (isFullscreen) {
-      exitFullscreen();
+      document.exitFullscreen();
     } else {
-      enterFullscreen();
+      document.documentElement.requestFullscreen();
     }
   }
 
-  return {
-    isFullscreen,
-    canFullscreen,
-    enterFullscreen,
-    exitFullscreen,
-    toggleFullscreen,
-  };
+  return { toggleFullscreen };
 }
 
 function getFullscreenSnapshot() {

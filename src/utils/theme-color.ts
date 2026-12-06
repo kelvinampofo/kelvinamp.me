@@ -28,12 +28,6 @@ function createThemeMeta() {
   return element;
 }
 
-function getCurrentThemeColor() {
-  const element = document.querySelector<HTMLMetaElement>(`meta[name="${THEME_META_NAME}"]`);
-
-  return element?.content || getComputedStyle(document.body).backgroundColor;
-}
-
 function parseRgb(input: string) {
   const match = input.match(
     /rgba?\s*\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(\d*\.?\d+|\.\d+))?\s*\)/i,
@@ -96,8 +90,6 @@ function parseColorToRgb(color: string) {
 }
 
 function resolveColorToRgb(color: string) {
-  if (typeof document === "undefined") return null;
-
   const colorResolver = document.createElement("div");
 
   colorResolver.style.color = color;
@@ -122,7 +114,7 @@ export function animateThemeColor(toColor: string, duration = 250) {
   }
 
   const meta = ensureThemeMeta();
-  const from = parseColorToRgb(getCurrentThemeColor());
+  const from = parseColorToRgb(meta.content || getComputedStyle(document.body).backgroundColor);
   const to = parseColorToRgb(toColor);
 
   const animation = { frameId: 0 };

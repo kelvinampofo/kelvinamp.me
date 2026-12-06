@@ -147,9 +147,6 @@
     --page-max-width: 1072px;
     --content-max-width: 670px;
 
-    --safe-area-inset-left: env(safe-area-inset-left);
-    --safe-area-inset-right: env(safe-area-inset-right);
-
     --space-body-margin-left: max(var(--space-24), env(safe-area-inset-left));
     --space-body-margin-right: max(var(--space-24), env(safe-area-inset-right));
 
