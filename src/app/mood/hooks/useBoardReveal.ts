@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 import { afterNextPaint } from "../../../utils/animation-frame";
 
-const MAX_BOARD_IMAGE_WAIT_MS = 1500;
+const MAX_BOARD_IMAGE_WAIT_MS = 5000;
 const MAX_THUMBNAIL_WAIT_MS = 5000;
 const LOADING_LABEL_DELAY_MS = 100;
-const PREFERRED_STAGGER_INTERVAL_MS = 40;
-const MAX_STAGGER_DURATION_MS = 800;
-const STAGGER_FALLBACK_GRACE_MS = 250;
+const STAGGER_INTERVAL_MS = 40;
 
 type RevealState = "pending" | "loading" | "staggering" | "shown";
 
@@ -24,7 +22,6 @@ export default function useBoardReveal({
   surfaceRef,
   minimapContentRef,
 }: UseBoardRevealOptions) {
-  const lastVisibleItem = useRef<HTMLElement | null>(null);
   const [revealState, setRevealState] = useState<RevealState>("pending");
   const [minimapImagesReady, setMinimapImagesReady] = useState(false);
 
@@ -32,88 +29,97 @@ export default function useBoardReveal({
   useEffect(() => {
     const controller = new AbortController();
 
-    function startStagger() {
-      // start only once, whether the images finish loading or the timer runs out
-      if (controller.signal.aborted) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const ready: HTMLElement[] = [];
+    const pending = new Set<HTMLElement>();
+    const stagger = { frameId: 0, nextReveal: 0 };
 
-      clearTimeout(imageWaitTimeoutId);
-      clearTimeout(loadingLabelTimeoutId);
-      controller.abort();
-      setRevealState(lastVisibleItem.current ? "staggering" : "shown");
+    const loadingLabel = window.setTimeout(() => setRevealState("loading"), LOADING_LABEL_DELAY_MS);
+
+    function finish() {
+      window.clearTimeout(loadingLabel);
+      window.clearTimeout(deadline);
+      setRevealState("shown");
     }
 
-    // show the board after a short wait even if some images are still loading
-    const imageWaitTimeoutId = setTimeout(startStagger, MAX_BOARD_IMAGE_WAIT_MS);
+    // a stalled request must not block the minimap or release undecoded artwork
+    const deadline = window.setTimeout(finish, MAX_BOARD_IMAGE_WAIT_MS);
 
-    // fast visits should not flash a loading message
-    const loadingLabelTimeoutId = setTimeout(
-      () => setRevealState((current) => (current === "pending" ? "loading" : current)),
-      LOADING_LABEL_DELAY_MS,
-    );
+    function reveal(now: number) {
+      stagger.frameId = 0;
 
-    const cancelImagePreparation = afterNextPaint(async () => {
+      if (now >= stagger.nextReveal || !motion.matches) {
+        window.clearTimeout(loadingLabel);
+        setRevealState((state) => (state === "shown" ? state : "staggering"));
+
+        const batch = ready.splice(0, motion.matches ? 1 : ready.length);
+
+        for (const item of batch) {
+          delete item.dataset.waiting;
+          pending.delete(item);
+        }
+
+        if (!pending.size) {
+          finish();
+        }
+
+        // space reveals from the last frame so a slow paint cannot collapse the stagger
+        stagger.nextReveal = now + STAGGER_INTERVAL_MS;
+      }
+
+      if (ready.length) {
+        stagger.frameId = requestAnimationFrame(reveal);
+      }
+    }
+
+    const cancelImagePreparation = afterNextPaint(() => {
       const viewport = viewportRef.current?.getBoundingClientRect();
       const surface = surfaceRef.current;
 
-      if (!viewport || !surface || controller.signal.aborted) return;
+      if (!viewport || !surface) {
+        return;
+      }
 
       const items = getVisibleItems(surface, viewport);
-      lastVisibleItem.current = items.at(-1) ?? null;
-      const interval = Math.min(
-        PREFERRED_STAGGER_INTERVAL_MS,
-        MAX_STAGGER_DURATION_MS / Math.max(items.length - 1, 1),
-      );
 
-      items.forEach((item, index) => {
-        item.style.setProperty("--stagger-delay", `${Math.round(index * interval)}ms`);
-      });
+      if (!items.length) {
+        finish();
+      }
 
-      await Promise.all(
-        items.map((item) => {
-          const image = item.querySelector("img");
-          if (!image) return;
+      for (const item of items) {
+        pending.add(item);
+        item.dataset.waiting = "";
+
+        const image = item.querySelector("img");
+
+        if (image) {
           image.loading = "eager";
-          return waitForImage(image, controller.signal);
-        }),
-      );
+        }
 
-      startStagger();
+        void (image ? waitForImage(image, controller.signal) : Promise.resolve()).then(() => {
+          if (controller.signal.aborted) {
+            return;
+          }
+
+          ready.push(item);
+
+          if (!stagger.frameId) {
+            stagger.frameId = requestAnimationFrame(reveal);
+          }
+        });
+      }
     });
 
     return () => {
       controller.abort();
-      clearTimeout(imageWaitTimeoutId);
-      clearTimeout(loadingLabelTimeoutId);
+
+      window.clearTimeout(loadingLabel);
+      window.clearTimeout(deadline);
+
       cancelImagePreparation();
+      cancelAnimationFrame(stagger.frameId);
     };
   }, [viewportRef, surfaceRef]);
-
-  // listen from mount, a reduced-motion stagger can end before a later effect runs
-  useEffect(() => {
-    const surface = surfaceRef.current;
-    if (!surface) return;
-
-    const handleAnimationEnd = (event: AnimationEvent) => {
-      if (event.target === lastVisibleItem.current) {
-        setRevealState("shown");
-      }
-    };
-
-    surface.addEventListener("animationend", handleAnimationEnd);
-    return () => surface.removeEventListener("animationend", handleAnimationEnd);
-  }, [surfaceRef]);
-
-  useEffect(() => {
-    if (revealState !== "staggering") return;
-
-    // animationend may not fire in background tabs
-    const timeoutId = window.setTimeout(
-      () => setRevealState("shown"),
-      MAX_STAGGER_DURATION_MS + STAGGER_FALLBACK_GRACE_MS,
-    );
-
-    return () => window.clearTimeout(timeoutId);
-  }, [revealState]);
 
   const loadMinimap = revealState === "staggering" || revealState === "shown";
 
@@ -173,13 +179,17 @@ function getVisibleItems(surface: HTMLElement, viewport: DOMRect) {
 }
 
 function waitForImage(image: HTMLImageElement, signal: AbortSignal) {
-  if (signal.aborted) return Promise.resolve();
+  if (signal.aborted) {
+    return Promise.resolve();
+  }
 
   return new Promise<void>((resolve) => {
     function finish() {
       image.removeEventListener("load", decode);
+
       image.removeEventListener("error", finish);
       signal.removeEventListener("abort", finish);
+
       resolve();
     }
 
@@ -189,8 +199,8 @@ function waitForImage(image: HTMLImageElement, signal: AbortSignal) {
         await image.decode();
         finish();
       } catch {
-        // skip broken images, but try again when a replacement image loads
-        if (image.complete && image.naturalWidth === 0) {
+        // a replacement source may still be loading
+        if (image.complete) {
           finish();
         }
       }
