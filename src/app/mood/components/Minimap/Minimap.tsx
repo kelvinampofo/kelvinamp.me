@@ -50,7 +50,9 @@ export default function Minimap({ shown, contentRef, camera, viewport, placement
   // bypass react so the indicator keeps pace with gestures
   function drawIndicator(next: Camera) {
     const element = viewportIndicatorRef.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
 
     const visible = toMinimapRect(getVisibleBounds(next, viewport), projection);
 
@@ -95,7 +97,9 @@ export default function Minimap({ shown, contentRef, camera, viewport, placement
   function scheduleFocus(event: PointerEvent<HTMLDivElement>) {
     // coalesce pointer moves into one camera update per frame
     pendingPointRef.current = toCanvasPosition(event);
-    if (animationFrameIdRef.current) return;
+    if (animationFrameIdRef.current) {
+      return;
+    }
 
     animationFrameIdRef.current = window.requestAnimationFrame(() => {
       animationFrameIdRef.current = 0;
@@ -104,7 +108,9 @@ export default function Minimap({ shown, contentRef, camera, viewport, placement
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) {
+      return;
+    }
 
     // keep the drag active outside the minimap
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -117,13 +123,17 @@ export default function Minimap({ shown, contentRef, camera, viewport, placement
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (activePointerIdRef.current !== event.pointerId) return;
+    if (activePointerIdRef.current !== event.pointerId) {
+      return;
+    }
 
     scheduleFocus(event);
   }
 
   function handlePointerEnd(event: PointerEvent<HTMLDivElement>) {
-    if (activePointerIdRef.current !== event.pointerId) return;
+    if (activePointerIdRef.current !== event.pointerId) {
+      return;
+    }
 
     // flush the release position before the queued frame
     if (event.type === "pointerup") {

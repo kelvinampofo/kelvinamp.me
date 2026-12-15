@@ -61,7 +61,9 @@ export default function useCamera({
 
   useLayoutEffect(() => {
     const element = viewportRef.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
 
     function resize({ width, height }: Size) {
       viewportSizeRef.current = {
@@ -77,7 +79,9 @@ export default function useCamera({
     camera.move((current, size) => centreCamera(current, initialPlacementsRef.current, size));
 
     const resizeObserver = new ResizeObserver(([entry]) => {
-      if (entry) resize(entry.contentRect);
+      if (entry) {
+        resize(entry.contentRect);
+      }
     });
 
     resizeObserver.observe(element);

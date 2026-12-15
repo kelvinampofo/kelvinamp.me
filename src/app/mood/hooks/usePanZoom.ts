@@ -63,7 +63,9 @@ export default function usePanZoom({ viewportRef, camera, tool, cancelDrag }: Us
   });
 
   useEffect(() => {
-    if (tool === "pan") return;
+    if (tool === "pan") {
+      return;
+    }
 
     mousePanRef.current = null;
     document.body.classList.remove("gesture-grabbing");
@@ -106,7 +108,9 @@ export default function usePanZoom({ viewportRef, camera, tool, cancelDrag }: Us
   }
 
   function onPointerDownCapture(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "touch") return;
+    if (event.pointerType !== "touch") {
+      return;
+    }
 
     const touches = touchesRef.current;
 
@@ -136,7 +140,9 @@ export default function usePanZoom({ viewportRef, camera, tool, cancelDrag }: Us
     const touches = touchesRef.current;
     const touch = touches.get(event.pointerId);
 
-    if (!touch) return;
+    if (!touch) {
+      return;
+    }
 
     const previousPinch = getPinch(touches);
     const nextPoint = pointInViewport(event);
@@ -164,7 +170,9 @@ export default function usePanZoom({ viewportRef, camera, tool, cancelDrag }: Us
   function moveMouse(event: ReactPointerEvent<HTMLDivElement>) {
     const previous = mousePanRef.current;
 
-    if (!previous || previous.pointerId !== event.pointerId) return;
+    if (!previous || previous.pointerId !== event.pointerId) {
+      return;
+    }
 
     camera.move((current) =>
       panCamera(current, previous.x - event.clientX, previous.y - event.clientY),
@@ -190,7 +198,9 @@ export default function usePanZoom({ viewportRef, camera, tool, cancelDrag }: Us
       const touches = touchesRef.current;
       touches.delete(event.pointerId);
 
-      if (touches.size > 0) return;
+      if (touches.size > 0) {
+        return;
+      }
     } else if (mousePanRef.current?.pointerId === event.pointerId) {
       mousePanRef.current = null;
     } else {
@@ -213,7 +223,9 @@ export default function usePanZoom({ viewportRef, camera, tool, cancelDrag }: Us
 function getPinch(points: Map<number, Point>) {
   const [first, second] = points.values();
 
-  if (!first || !second) return;
+  if (!first || !second) {
+    return;
+  }
 
   return {
     midpoint: {

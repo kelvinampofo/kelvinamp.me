@@ -18,6 +18,12 @@
     "public/**",
     "**/.*"
   ],
+  "overrides": [
+    {
+      "files": ["src/app/mood/**/*.{ts,tsx}"],
+      "rules": { "curly": "error" }
+    }
+  ],
   "rules": {
     "import/no-cycle": "error",
     "react/display-name": "error",

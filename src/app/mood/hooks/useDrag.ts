@@ -47,7 +47,9 @@ export default function useDrag({ camera, placements, setPlacements, tool }: Use
     frameRef.current = 0;
     dragRef.current = null;
 
-    if (!drag) return;
+    if (!drag) {
+      return;
+    }
 
     drag.element.style.transform = toItemTransform(drag.itemStart);
     drag.element.style.zIndex = String(drag.previousStackOrder);
@@ -55,21 +57,27 @@ export default function useDrag({ camera, placements, setPlacements, tool }: Use
 
   // draw live, then commit on release
   function scheduleDraw() {
-    if (frameRef.current) return;
+    if (frameRef.current) {
+      return;
+    }
 
     frameRef.current = window.requestAnimationFrame(() => {
       frameRef.current = 0;
 
       const drag = dragRef.current;
 
-      if (!drag) return;
+      if (!drag) {
+        return;
+      }
 
       drag.element.style.transform = toItemTransform(drag.nextPosition);
     });
   }
 
   function onPointerDown(asset: Asset, event: ReactPointerEvent<HTMLDivElement>) {
-    if (tool !== "select") return;
+    if (tool !== "select") {
+      return;
+    }
 
     if (!isPrimaryPointer(event)) {
       event.stopPropagation();
@@ -104,7 +112,9 @@ export default function useDrag({ camera, placements, setPlacements, tool }: Use
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
 
-    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag || drag.pointerId !== event.pointerId) {
+      return;
+    }
 
     const deltaX = event.clientX - drag.pointerStart.x;
     const deltaY = event.clientY - drag.pointerStart.y;
@@ -131,7 +141,9 @@ export default function useDrag({ camera, placements, setPlacements, tool }: Use
   function onPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
 
-    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag || drag.pointerId !== event.pointerId) {
+      return;
+    }
 
     window.cancelAnimationFrame(frameRef.current);
     frameRef.current = 0;
