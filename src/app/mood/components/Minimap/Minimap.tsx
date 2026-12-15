@@ -27,6 +27,8 @@ import type { CameraHandle } from "../../hooks/useCamera";
 
 import styles from "./Minimap.module.css";
 
+const INDICATOR_SCALE = 0.5;
+
 interface MinimapProps {
   shown: boolean;
   contentRef: RefObject<HTMLDivElement | null>;
@@ -50,7 +52,13 @@ export default function Minimap({ shown, contentRef, camera, viewport, placement
     const element = viewportIndicatorRef.current;
     if (!element) return;
 
-    const { x, y, width, height } = toMinimapRect(getVisibleBounds(next, viewport), projection);
+    const visible = toMinimapRect(getVisibleBounds(next, viewport), projection);
+
+    // shrink around the centre so the indicator reads as a marker without crowding the map
+    const width = visible.width * INDICATOR_SCALE;
+    const height = visible.height * INDICATOR_SCALE;
+    const x = visible.x + (visible.width - width) / 2;
+    const y = visible.y + (visible.height - height) / 2;
 
     element.style.width = `${width}px`;
     element.style.height = `${height}px`;
