@@ -42,7 +42,7 @@ export default function MoodBoard() {
     initialPlacements: INITIAL_PLACEMENTS,
   });
 
-  const { revealState, minimapShown } = useBoardReveal({
+  const { revealState, loadMinimap, minimapShown } = useBoardReveal({
     viewportRef,
     surfaceRef,
     minimapContentRef,
@@ -146,13 +146,15 @@ export default function MoodBoard() {
       <div className={styles.loadingStatus} role="status">
         {revealState === "loading" ? "Loading images..." : null}
       </div>
-      <Minimap
-        shown={minimapShown}
-        contentRef={minimapContentRef}
-        camera={camera}
-        viewport={viewport}
-        placements={placements}
-      />
+      {loadMinimap && (
+        <Minimap
+          shown={minimapShown}
+          contentRef={minimapContentRef}
+          camera={camera}
+          viewport={viewport}
+          placements={placements}
+        />
+      )}
     </>
   );
 }

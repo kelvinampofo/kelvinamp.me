@@ -115,7 +115,11 @@ export default function useBoardReveal({
     return () => window.clearTimeout(timeoutId);
   }, [revealState]);
 
+  const loadMinimap = revealState === "staggering" || revealState === "shown";
+
   useEffect(() => {
+    if (!loadMinimap) return;
+
     const content = minimapContentRef.current;
     if (!content) return;
 
@@ -145,10 +149,11 @@ export default function useBoardReveal({
       controller.abort();
       clearTimeout(thumbnailWaitTimeoutId);
     };
-  }, [minimapContentRef]);
+  }, [loadMinimap, minimapContentRef]);
 
   return {
     revealState,
+    loadMinimap,
     minimapShown: revealState === "shown" && minimapImagesReady,
   };
 }
