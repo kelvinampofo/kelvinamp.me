@@ -124,36 +124,45 @@ export default function useBoardReveal({
   const loadMinimap = revealState === "staggering" || revealState === "shown";
 
   useEffect(() => {
-    if (!loadMinimap) return;
+    if (!loadMinimap) {
+      return;
+    }
 
     const content = minimapContentRef.current;
-    if (!content) return;
+
+    if (!content) {
+      return;
+    }
 
     const images = Array.from(content.querySelectorAll("img"));
     const controller = new AbortController();
 
-    function finishThumbnailWait() {
-      if (controller.signal.aborted) return;
+    // keep tracking late thumbnails so they can fade in after the map appears
+    const timeout = Promise.withResolvers<void>();
+    const deadline = window.setTimeout(timeout.resolve, MAX_THUMBNAIL_WAIT_MS);
 
-      clearTimeout(thumbnailWaitTimeoutId);
-      controller.abort();
-      setMinimapImagesReady(true);
-    }
+    const thumbnails = images.map(async (image) => {
+      await waitForImage(image, controller.signal);
 
-    // show the minimap even if a thumbnail never loads
-    const thumbnailWaitTimeoutId = setTimeout(finishThumbnailWait, MAX_THUMBNAIL_WAIT_MS);
+      if (!controller.signal.aborted) {
+        image.dataset.ready = "";
+      }
+    });
 
-    async function waitForThumbnails() {
-      await Promise.all(images.map((image) => waitForImage(image, controller.signal)));
+    void Promise.race([Promise.all(thumbnails), timeout.promise]).then(() => {
+      if (controller.signal.aborted) {
+        return;
+      }
 
-      finishThumbnailWait();
-    }
+      window.clearTimeout(deadline);
 
-    void waitForThumbnails();
+      const cancelFade = afterNextPaint(() => setMinimapImagesReady(true));
+      controller.signal.addEventListener("abort", cancelFade, { once: true });
+    });
 
     return () => {
       controller.abort();
-      clearTimeout(thumbnailWaitTimeoutId);
+      window.clearTimeout(deadline);
     };
   }, [loadMinimap, minimapContentRef]);
 

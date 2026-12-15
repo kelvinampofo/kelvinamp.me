@@ -19,8 +19,6 @@
 .minimap[data-visible="true"] {
   opacity: 1;
   pointer-events: auto;
-  /* start at zero even if the hidden state never painted */
-  animation: minimap-enter 300ms ease-in-out both;
 }
 
 @keyframes minimap-enter {
@@ -30,12 +28,6 @@
 
   to {
     opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .minimap[data-visible="true"] {
-    animation: none;
   }
 }
 
@@ -62,6 +54,22 @@
 
 .image {
   object-fit: contain;
+  opacity: 0;
+}
+
+.image[data-ready] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .minimap[data-visible="true"] {
+    /* start at zero even if the hidden state never painted */
+    animation: minimap-enter 300ms ease-in-out both;
+  }
+
+  .minimap[data-visible="true"] .image {
+    transition: opacity 300ms ease-in-out;
+  }
 }
 
 .viewportIndicator {
