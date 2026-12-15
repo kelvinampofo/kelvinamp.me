@@ -69,7 +69,9 @@ export default function Carousel() {
 
   useEffect(() => {
     const slider = slideRef.current;
-    if (!slider) return;
+    if (!slider) {
+      return;
+    }
 
     const syncScrollEdges = () => {
       const { scrollLeft, scrollWidth, clientWidth } = slider;
@@ -90,7 +92,9 @@ export default function Carousel() {
   function handleSlideChange(direction: "previous" | "next") {
     const slider = slideRef.current;
     const firstSlide = slider?.firstElementChild;
-    if (!slider || !firstSlide) return;
+    if (!slider || !firstSlide) {
+      return;
+    }
 
     const { scrollLeft, scrollWidth, clientWidth } = slider;
     const end = scrollWidth - clientWidth;

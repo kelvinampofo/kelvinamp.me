@@ -16,7 +16,9 @@ export default function useFullscreen() {
   );
 
   function toggleFullscreen() {
-    if (!canFullscreen) return;
+    if (!canFullscreen) {
+      return;
+    }
 
     if (isFullscreen) {
       document.exitFullscreen();

@@ -281,7 +281,9 @@ function Video({
   useEffect(() => {
     const video = videoRef.current;
 
-    if (!video || active === undefined) return;
+    if (!video || active === undefined) {
+      return;
+    }
 
     const playback = playbackRef.current;
 

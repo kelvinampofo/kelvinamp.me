@@ -29,7 +29,9 @@ export default function useShortcuts(
   const requiredModifiers = typeof modifiers === "string" ? [modifiers] : (modifiers ?? []);
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent, timers: HoldTimers) => {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented) {
+      return;
+    }
 
     const hasRequiredModifiers = MODIFIER_KEYS.every(
       (modifier) => event.getModifierState(modifier) === requiredModifiers.includes(modifier),
@@ -44,7 +46,9 @@ export default function useShortcuts(
       matchBy === "key" ? key.toLowerCase() === event.key.toLowerCase() : key === event.code,
     )?.[1];
 
-    if (!callback) return;
+    if (!callback) {
+      return;
+    }
 
     // preventDefault must run before the keydown handler returns
     if (preventDefault) {
@@ -70,7 +74,9 @@ export default function useShortcuts(
   });
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
 
     const timers: HoldTimers = new Map();
 

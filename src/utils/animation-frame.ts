@@ -4,10 +4,14 @@ export function afterNextPaint(callback: () => void) {
 
   // the first frame paints the hidden state and the second starts the animation
   requestAnimationFrame(() => {
-    if (controller.signal.aborted) return;
+    if (controller.signal.aborted) {
+      return;
+    }
 
     requestAnimationFrame(() => {
-      if (!controller.signal.aborted) callback();
+      if (!controller.signal.aborted) {
+        callback();
+      }
     });
   });
 

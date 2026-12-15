@@ -33,7 +33,9 @@ function parseRgb(input: string) {
     /rgba?\s*\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(\d*\.?\d+|\.\d+))?\s*\)/i,
   );
 
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
 
   return [Number(match[1]), Number(match[2]), Number(match[3])] satisfies Rgb;
 }
@@ -43,7 +45,9 @@ function parseDisplayP3(input: string) {
     /color\s*\(\s*display-p3\s+([.\d]+)\s+([.\d]+)\s+([.\d]+)(?:\s*\/\s*([.\d]+))?\s*\)/i,
   );
 
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
 
   return [Number(match[1]) * 255, Number(match[2]) * 255, Number(match[3]) * 255] satisfies Rgb;
 }

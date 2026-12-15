@@ -139,15 +139,21 @@ function useLens(
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     measuredRef.current = false;
 
     const resizeObserver = new ResizeObserver(([entry]) => {
-      if (!entry) return;
+      if (!entry) {
+        return;
+      }
 
       const nextWidth = entry.contentRect.width;
-      if (!nextWidth) return;
+      if (!nextWidth) {
+        return;
+      }
 
       handleResize(nextWidth);
     });
@@ -157,10 +163,14 @@ function useLens(
   }, [containerRef]);
 
   function onPointerDown(event: PointerEvent<SVGGElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) {
+      return;
+    }
 
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     // the canvas is unscaled, so its bounding box maps viewport coordinates to canvas coordinates
     // it's read once per drag so moves don't force a layout
@@ -185,7 +195,9 @@ function useLens(
 
   function onPointerMove(event: PointerEvent<SVGGElement>) {
     const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag || drag.pointerId !== event.pointerId) {
+      return;
+    }
 
     // subtract the grab offset to keep the same spot on the lens under the pointer
     centerRef.current = constrainPosition(
@@ -200,7 +212,9 @@ function useLens(
   }
 
   function onPointerEnd(event: PointerEvent<SVGGElement>) {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
+    if (dragRef.current?.pointerId !== event.pointerId) {
+      return;
+    }
 
     dragRef.current = null;
     setIsDragging(false);

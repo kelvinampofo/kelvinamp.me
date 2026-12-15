@@ -12,7 +12,9 @@ export function useTime({ enabled = true }: UseTimeOptions = {}) {
   const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
 
     function updateTime() {
       setCurrentDate(new Date());

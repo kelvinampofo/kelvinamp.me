@@ -88,7 +88,9 @@ export default function Reveal() {
   }
 
   function requestRevealFrame() {
-    if (revealRafRef.current !== null) return;
+    if (revealRafRef.current !== null) {
+      return;
+    }
 
     revealRafRef.current = requestAnimationFrame(animateReveal);
   }
@@ -96,7 +98,9 @@ export default function Reveal() {
   function updateTargetFromPointer(clientX: number, clientY: number) {
     const stage = stageRef.current;
 
-    if (!stage) return;
+    if (!stage) {
+      return;
+    }
 
     const rect = stage.getBoundingClientRect();
     const pointerPercent = ((clientX - rect.left) / rect.width) * REVEAL_MAX;

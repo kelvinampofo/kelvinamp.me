@@ -45,7 +45,9 @@ export async function getContentEntry(collection: ContentCollection, slug: strin
   const entries = await getContentEntries(collection);
   const entry = entries.find((entry) => entry.slug === slug);
 
-  if (!entry) notFound();
+  if (!entry) {
+    notFound();
+  }
 
   return entry;
 }
