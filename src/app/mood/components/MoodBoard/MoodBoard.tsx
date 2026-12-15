@@ -15,7 +15,7 @@ import {
   type Placements,
   type Tool,
 } from "../../canvas";
-import useBoardReveal, { getStaggerDelay } from "../../hooks/useBoardReveal";
+import useBoardReveal from "../../hooks/useBoardReveal";
 import useCamera from "../../hooks/useCamera";
 import useDrag from "../../hooks/useDrag";
 import usePanZoom from "../../hooks/usePanZoom";
@@ -112,7 +112,7 @@ export default function MoodBoard() {
             transform: toCameraTransform(INITIAL_CAMERA),
           }}
         >
-          {ASSETS.map((asset, index) => {
+          {ASSETS.map((asset) => {
             const { id, width, height, src, alt } = asset;
             const placement = getPlacement(asset, placements);
 
@@ -127,7 +127,6 @@ export default function MoodBoard() {
                   height,
                   transform: toItemTransform(placement),
                   zIndex: placement.stackOrder || undefined,
-                  "--stagger-delay": getStaggerDelay(index),
                 }}
               >
                 <Image

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { afterNextPaint } from "../../../utils/animation-frame";
-import { ASSETS } from "../assets";
 
 const MAX_BOARD_IMAGE_WAIT_MS = 1500;
 const MAX_THUMBNAIL_WAIT_MS = 5000;
@@ -11,12 +10,6 @@ const LOADING_LABEL_DELAY_MS = 100;
 const PREFERRED_STAGGER_INTERVAL_MS = 40;
 const MAX_STAGGER_DURATION_MS = 800;
 const STAGGER_FALLBACK_GRACE_MS = 250;
-
-// cap the stagger as the board grows
-const STAGGER_INTERVAL_MS = Math.min(
-  PREFERRED_STAGGER_INTERVAL_MS,
-  MAX_STAGGER_DURATION_MS / Math.max(ASSETS.length - 1, 1),
-);
 
 type RevealState = "pending" | "loading" | "staggering" | "shown";
 
@@ -31,6 +24,7 @@ export default function useBoardReveal({
   surfaceRef,
   minimapContentRef,
 }: UseBoardRevealOptions) {
+  const lastVisibleItem = useRef<HTMLElement | null>(null);
   const [revealState, setRevealState] = useState<RevealState>("pending");
   const [minimapImagesReady, setMinimapImagesReady] = useState(false);
 
@@ -45,7 +39,7 @@ export default function useBoardReveal({
       clearTimeout(imageWaitTimeoutId);
       clearTimeout(loadingLabelTimeoutId);
       controller.abort();
-      setRevealState("staggering");
+      setRevealState(lastVisibleItem.current ? "staggering" : "shown");
     }
 
     // show the board after a short wait even if some images are still loading
@@ -63,10 +57,21 @@ export default function useBoardReveal({
 
       if (!viewport || !surface || controller.signal.aborted) return;
 
-      // only wait for images the visitor can see
-      const images = getVisibleImages(surface, viewport);
+      const items = getVisibleItems(surface, viewport);
+      lastVisibleItem.current = items.at(-1) ?? null;
+      const interval = Math.min(
+        PREFERRED_STAGGER_INTERVAL_MS,
+        MAX_STAGGER_DURATION_MS / Math.max(items.length - 1, 1),
+      );
+
+      items.forEach((item, index) => {
+        item.style.setProperty("--stagger-delay", `${Math.round(index * interval)}ms`);
+      });
+
       await Promise.all(
-        images.map((image) => {
+        items.map((item) => {
+          const image = item.querySelector("img");
+          if (!image) return;
           image.loading = "eager";
           return waitForImage(image, controller.signal);
         }),
@@ -89,7 +94,7 @@ export default function useBoardReveal({
     if (!surface) return;
 
     const handleAnimationEnd = (event: AnimationEvent) => {
-      if (event.target === surface.lastElementChild) {
+      if (event.target === lastVisibleItem.current) {
         setRevealState("shown");
       }
     };
@@ -148,13 +153,9 @@ export default function useBoardReveal({
   };
 }
 
-export function getStaggerDelay(index: number) {
-  return `${Math.round(index * STAGGER_INTERVAL_MS)}ms`;
-}
-
-function getVisibleImages(surface: HTMLElement, viewport: DOMRect) {
-  return Array.from(surface.querySelectorAll("img")).filter((image) => {
-    const bounds = image.getBoundingClientRect();
+function getVisibleItems(surface: HTMLElement, viewport: DOMRect) {
+  return Array.from(surface.querySelectorAll<HTMLElement>("[data-board-item]")).filter((item) => {
+    const bounds = item.getBoundingClientRect();
 
     // images at the edge of the screen count too
     return (
