@@ -1,37 +1,33 @@
 import styles from "./Slide.module.css";
 
-interface SlideImage {
-  avif: string;
-  webp: string;
-  fallback: string;
-}
-
 interface SlideProps {
   title: string;
-  image: SlideImage;
-  alt: string;
   author: string;
-  isPriority: boolean;
+  image: string;
+  alt: string;
+  isPriority?: boolean;
 }
 
-export default function Slide({ title, image, alt, author, isPriority }: SlideProps) {
+export default function Slide({ title, author, image, alt, isPriority }: SlideProps) {
+  const src = `/assets/images/carousel/${image}`;
+
   return (
-    <li className={styles.slide}>
-      <figure className={styles.figure}>
-        <picture className={styles.picture}>
-          <source srcSet={image.avif} type="image/avif" />
-          <source srcSet={image.webp} type="image/webp" />
-          <img
-            src={image.fallback}
-            alt={alt}
-            loading={isPriority ? "eager" : "lazy"}
-            fetchPriority={isPriority ? "high" : "auto"}
-            decoding="async"
-            className={styles.image}
-          />
-        </picture>
-        <figcaption className={styles.caption}>{`${title} by ${author}`}</figcaption>
-      </figure>
-    </li>
+    <figure>
+      <picture className={styles.picture}>
+        <source srcSet={`${src}.avif`} type="image/avif" />
+        <img
+          src={`${src}.webp`}
+          alt={alt}
+          loading={isPriority ? "eager" : "lazy"}
+          fetchPriority={isPriority ? "high" : "auto"}
+          decoding="async"
+          className={styles.image}
+        />
+      </picture>
+
+      <figcaption className={styles.caption}>
+        {title}, <span className={styles.credit}>by {author}</span>
+      </figcaption>
+    </figure>
   );
 }

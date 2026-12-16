@@ -1,185 +1,125 @@
 "use client";
 
 import clsx from "clsx";
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-
-import Chevron from "../../../../components/icons/Chevron";
+import { Children, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import styles from "./Carousel.module.css";
 
-const Slide = dynamic(() => import("./Slide"), { ssr: true });
+type Direction = "previous" | "next";
 
-const slides = [
-  {
-    title: "Walt Disney Concert Hall",
-    image: {
-      avif: "/assets/images/carousel/walt-disney-concert-hall.avif",
-      webp: "/assets/images/carousel/walt-disney-concert-hall.webp",
-      fallback: "/assets/images/carousel/walt-disney-concert-hall.webp",
-    },
-    alt: "Walt Disney Concert Hall",
-    author: "Ranjith Alingal",
-    isPriority: true,
-  },
-  {
-    title: "Calgary Central Library",
-    image: {
-      avif: "/assets/images/carousel/central-library.avif",
-      webp: "/assets/images/carousel/central-library.webp",
-      fallback: "/assets/images/carousel/central-library.webp",
-    },
-    alt: "The interior of Calgary Central Library, Canada",
-    author: "Angela Bailey",
-    isPriority: false,
-  },
-  {
-    title: "Heydar Aliyev Center",
-    image: {
-      avif: "/assets/images/carousel/heydar-aliyev-center.avif",
-      webp: "/assets/images/carousel/heydar-aliyev-center.webp",
-      fallback: "/assets/images/carousel/heydar-aliyev-center.webp",
-    },
-    alt: "The Heydar Aliyev Center, Baku Azerbaijan",
-    author: "İltun Huseynli",
-    isPriority: false,
-  },
-  {
-    title: "Kyoto Station",
-    image: {
-      avif: "/assets/images/carousel/kyoto-station.avif",
-      webp: "/assets/images/carousel/kyoto-station.webp",
-      fallback: "/assets/images/carousel/kyoto-station.webp",
-    },
-    alt: "Kyoto Station (1997)",
-    author: "Hiroshi Hara",
-    isPriority: true,
-  },
-];
+function snapPositions(list: HTMLUListElement) {
+  const { left, width } = list.getBoundingClientRect();
+  const end = list.scrollWidth - list.clientWidth;
 
-const SCROLL_TOLERANCE = 1;
+  return Array.from(list.children, (slide) => {
+    const rect = slide.getBoundingClientRect();
+    const centre = list.scrollLeft + rect.left - left + (rect.width - width) / 2;
 
-export default function Carousel() {
-  const [isAtStart, setIsAtStart] = useState(true);
-  const [isAtEnd, setIsAtEnd] = useState(false);
-  const [isCursorLeft, setIsCursorLeft] = useState(false);
-  const [isCursorRight, setIsCursorRight] = useState(false);
+    return Math.max(0, Math.min(centre, end));
+  });
+}
 
-  const slideRef = useRef<HTMLUListElement | null>(null);
+function nearestIndex(positions: number[], scrollLeft: number) {
+  const distances = positions.map((position) => Math.abs(scrollLeft - position));
 
-  useEffect(() => {
-    const slider = slideRef.current;
-    if (!slider) {
+  // before the first measurement there are no positions, so fall back to the first slide
+  return Math.max(0, distances.indexOf(Math.min(...distances)));
+}
+
+function pointerDirection(event: React.MouseEvent<HTMLUListElement>) {
+  const { left, width } = event.currentTarget.getBoundingClientRect();
+
+  return event.clientX < left + width / 2 ? "previous" : "next";
+}
+
+export default function Carousel({ children }: { children: ReactNode }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const positions = useRef<number[]>([]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<Direction | null>(null);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const article = list?.closest("article");
+    const rail = article?.closest(".layout-grid")?.querySelector(".layout-rail");
+
+    if (!list || !article || !rail) {
       return;
     }
 
-    const syncScrollEdges = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = slider;
-      setIsAtStart(scrollLeft <= SCROLL_TOLERANCE);
-      setIsAtEnd(scrollLeft >= scrollWidth - clientWidth - SCROLL_TOLERANCE);
+    const alignSlides = () => {
+      // read the slide in view before the margins move it
+      const index = nearestIndex(positions.current, list.scrollLeft);
+      const { left, right } = article.getBoundingClientRect();
+      const bleed = left - rail.getBoundingClientRect().left;
+      const available = document.documentElement.clientWidth - right;
+
+      list.style.marginInlineStart = `${-bleed}px`;
+      list.style.marginInlineEnd = `${-Math.min(bleed, available)}px`;
+
+      positions.current = snapPositions(list);
+      list.scrollTo({ left: positions.current[index], behavior: "instant" });
     };
 
-    const observer = new ResizeObserver(syncScrollEdges);
-    observer.observe(slider);
-    slider.addEventListener("scroll", syncScrollEdges);
+    const syncActiveSlide = () => {
+      setActiveIndex(nearestIndex(positions.current, list.scrollLeft));
+    };
+
+    alignSlides();
+
+    window.addEventListener("resize", alignSlides);
+    list.addEventListener("scroll", syncActiveSlide);
 
     return () => {
-      observer.disconnect();
-      slider.removeEventListener("scroll", syncScrollEdges);
+      window.removeEventListener("resize", alignSlides);
+      list.removeEventListener("scroll", syncActiveSlide);
     };
   }, []);
 
-  function handleSlideChange(direction: "previous" | "next") {
-    const slider = slideRef.current;
-    const firstSlide = slider?.firstElementChild;
-    if (!slider || !firstSlide) {
+  function move(list: HTMLUListElement, direction: Direction) {
+    const left = positions.current[activeIndex + (direction === "next" ? 1 : -1)];
+
+    if (left !== undefined) {
+      list.scrollTo({ left });
+    }
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
 
-    const { scrollLeft, scrollWidth, clientWidth } = slider;
-    const end = scrollWidth - clientWidth;
-    const start = firstSlide.getBoundingClientRect().left;
-    const offsets = Array.from(slider.children, (slide) =>
-      Math.min(end, slide.getBoundingClientRect().left - start),
-    );
-    const offset =
-      direction === "next"
-        ? offsets.find((position) => position > scrollLeft + SCROLL_TOLERANCE)
-        : offsets.findLast((position) => position < scrollLeft - SCROLL_TOLERANCE);
-
-    if (offset !== undefined) {
-      slider.scrollTo({ left: offset, behavior: "smooth" });
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      move(event.currentTarget, event.key === "ArrowLeft" ? "previous" : "next");
     }
   }
 
-  function handleMouseMove(event: React.MouseEvent<HTMLUListElement>) {
-    const containerRect = event.currentTarget.getBoundingClientRect();
-    const cursorDirection =
-      event.clientX < containerRect.left + containerRect.width / 2 ? "left" : "right";
-
-    setIsCursorLeft(cursorDirection === "left");
-    setIsCursorRight(cursorDirection === "right");
-  }
-
-  function handleMouseLeave() {
-    setIsCursorLeft(false);
-    setIsCursorRight(false);
-  }
-
-  function handleCarouselClick(event: React.MouseEvent<HTMLUListElement>) {
-    const { left, width } = event.currentTarget.getBoundingClientRect();
-    handleSlideChange(event.clientX < left + width / 2 ? "previous" : "next");
-  }
-
-  const cursorClasses = clsx(
-    !isAtStart && isCursorLeft && styles.previousCursor,
-    !isAtEnd && isCursorRight && styles.nextCursor,
+  const className = clsx(
+    styles.carousel,
+    direction === "previous" && activeIndex > 0 && styles.previousCursor,
+    direction === "next" && activeIndex < Children.count(children) - 1 && styles.nextCursor,
   );
 
   return (
-    <div className={styles.carousel}>
-      <div className={styles.navigationSlot}>
-        <button
-          type="button"
-          onClick={() => handleSlideChange("previous")}
-          disabled={isAtStart}
-          className={styles.navigationButton}
-          aria-label="Previous slide"
-        >
-          <Chevron direction="left" size={24} aria-hidden />
-        </button>
-      </div>
-      <ul
-        ref={slideRef}
-        data-list="unstyled"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        onClick={handleCarouselClick}
-        tabIndex={-1}
-        className={clsx(styles.list, cursorClasses)}
-      >
-        {slides.map(({ title, image, alt, author, isPriority }) => (
-          <Slide
-            key={title}
-            title={title}
-            image={image}
-            alt={alt}
-            author={author}
-            isPriority={isPriority}
-          />
-        ))}
-      </ul>
-      <div className={styles.navigationSlot}>
-        <button
-          type="button"
-          onClick={() => handleSlideChange("next")}
-          disabled={isAtEnd}
-          className={styles.navigationButton}
-          aria-label="Next slide"
-        >
-          <Chevron direction="right" size={24} aria-hidden />
-        </button>
-      </div>
-    </div>
+    <ul
+      ref={listRef}
+      className={className}
+      data-list="unstyled"
+      tabIndex={0}
+      aria-label="Architecture photographs"
+      aria-keyshortcuts="ArrowLeft ArrowRight"
+      onKeyDown={handleKeyDown}
+      onClick={(event) => move(event.currentTarget, pointerDirection(event))}
+      onMouseMove={(event) => setDirection(pointerDirection(event))}
+      onMouseLeave={() => setDirection(null)}
+    >
+      {Children.map(children, (child, index) => (
+        <li className={styles.slide} aria-current={index === activeIndex || undefined}>
+          {child}
+        </li>
+      ))}
+    </ul>
   );
 }

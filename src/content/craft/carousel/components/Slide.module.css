@@ -1,18 +1,9 @@
-.slide {
+.picture {
   position: relative;
-  margin-right: var(--space-20);
-  width: 250px;
-  flex-shrink: 0;
-  overscroll-behavior-x: contain;
-  text-align: center;
-  transition: all var(--duration-enter) var(--ease-out-cubic);
-}
-.slide:last-child {
-  margin-right: 0;
-}
-
-.figure {
-  margin: 0;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-grey-3);
 }
 
 .picture::before {
@@ -29,47 +20,20 @@
   animation: image-placeholder 1.4s ease-in-out infinite;
 }
 
-@media (min-width: 768px) {
-  .slide {
-    width: 450px;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-}
-@media (min-width: 1024px) {
-  .slide {
-    width: 450px;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-}
-
-.picture {
-  position: relative;
-  display: block;
-  height: 268px;
-  overflow: hidden;
-  background: var(--color-grey-3);
-}
-
-@media (min-width: 768px) {
-  .picture {
-    height: 552px;
-  }
-}
-
 .image {
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
 }
 
 .caption {
   margin-block-start: var(--space-8);
-  text-align: start;
   font-size: 0.75rem;
+}
+
+.credit {
   color: var(--color-foreground-secondary);
 }
 
