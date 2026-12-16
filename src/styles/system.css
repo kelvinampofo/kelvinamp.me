@@ -347,7 +347,7 @@
   .prose a {
     position: relative;
     text-decoration: underline;
-    text-decoration-color: var(--color-grey-6);
+    text-decoration-color: var(--color-grey-8);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.1em;
     border-radius: var(--radius-4);
