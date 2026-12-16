@@ -1,0 +1,20 @@
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+
+  /* keep the drawing surface stable as mobile browser controls retract */
+  height: 100lvh;
+
+  z-index: -1;
+  pointer-events: none;
+  color: var(--color-grey-alpha-7);
+
+  @media (width < 600px) {
+    color: var(--color-grey-alpha-8);
+  }
+
+  @media print, (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}

@@ -1,8 +1,10 @@
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
 
 import Fade from "../components/fade/Fade";
+import Snow from "../components/snow/Snow";
 
 import Providers from "./providers";
 
@@ -40,6 +42,9 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
     >
       <body>
         <div id="__next">
+          <Suspense>
+            <Snow />
+          </Suspense>
           <Fade />
           <main>
             <div className="layout-grid">
