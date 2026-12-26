@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix --deny-warnings",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "verify": "npm run fmt:check && npm run lint && npm run build",
     "fmt": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
     "fmt:check": "npm run fmt -- --check"
@@ -32,6 +32,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.94.0",
+    "tsrs": "^7.1.0",
     "typescript": "^7.0.2"
   },
   "engines": {
